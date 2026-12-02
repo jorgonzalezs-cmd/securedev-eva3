@@ -6,14 +6,13 @@ options { timestamps(); buildDiscarder(logRotator(numToKeepStr: '10')) }
 environment {
 ZAP_IMAGE = 'ghcr.io/zaproxy/zaproxy:stable'
 NET       = 'securedev_net'
-TMPDIR    = "${WORKSPACE}/.tmp"
 }
 stages {
 stage('Checkout') { steps { checkout scm } }
 
 stage('Build') {
   steps {
-    sh 'mkdir -p .tmp && python3 -m venv .venv && .venv/bin/python -m pip install --break-system-packages --no-cache-dir -q -r requirements-dev.txt && .venv/bin/python -m pip install --break-system-packages --force-reinstall --no-binary :all: -q tomli'
+    sh 'python3 -m venv .venv && .venv/bin/python -m pip install --break-system-packages --no-cache-dir -q -r requirements-dev.txt'
     sh 'docker build -t securedev-app:${BUILD_NUMBER} -t securedev-app:latest .'
   }
 }
@@ -33,7 +32,7 @@ stage('Pruebas') {
       }
     }
     stage('Dependencias - pip-audit') {
-      steps { sh '.venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
+      steps { sh 'TMPDIR=/dev/shm .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
     }
   }
 }
