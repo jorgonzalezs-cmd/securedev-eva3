@@ -1,4 +1,4 @@
-// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
+﻿// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
 // Requisitos del agente: Docker CLI + acceso al socket, Python 3 con venv.
 pipeline {
   agent any
@@ -12,7 +12,7 @@ pipeline {
 
     stage('Build') {
       steps {
-        sh 'python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt'
+        sh 'python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install --break-system-packages -q -r requirements-dev.txt'
         sh 'docker build -t securedev-app:${BUILD_NUMBER} -t securedev-app:latest .'
       }
     }
