@@ -25,9 +25,9 @@ stage('Pruebas') {
     }
     stage('SAST - Bandit') {
       steps {
-        // Baseline: c?digo original (evidencia del hallazgo, no rompe el build)
+        // Baseline: código original (evidencia del hallazgo, no rompe el build)
         sh '. .venv/bin/activate && bandit -r vulnerable -f json -o reports/bandit_baseline.json || true'
-        // Gate: c?digo corregido, falla si hay severidad media o alta
+        // Gate: código corregido, falla si hay severidad media o alta
         sh '. .venv/bin/activate && bandit -r app -ll -f json -o reports/bandit_fixed.json'
       }
     }
@@ -54,7 +54,7 @@ stage('DAST - OWASP ZAP') {
         zap-full-scan.py -t http://app_vulnerable:5000 -m 2 -T 8 -I \
         -J zap_vulnerable.json -r zap_vulnerable.html || true
     '''
-    // Escaneo sobre la versi?n corregida: gate, falla si queda alguna alerta ALTA
+    // Escaneo sobre la versión corregida: gate, falla si queda alguna alerta ALTA
     sh '''
       docker run --rm --network ${NET} -v "${WORKSPACE}/reports:/zap/wrk:rw" ${ZAP_IMAGE} \
         zap-full-scan.py -t http://app_secure:5000 -m 2 -T 8 -I \
@@ -66,6 +66,6 @@ stage('DAST - OWASP ZAP') {
 }
 post {
 always { archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true }
-failure { echo 'Pipeline FALL?: revisar reportes archivados (Bandit / pip-audit / ZAP).' }
+failure { echo 'Pipeline FALLÓ: revisar reportes archivados (Bandit / pip-audit / ZAP).' }
 }
 }
