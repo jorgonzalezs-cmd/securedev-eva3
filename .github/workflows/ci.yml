@@ -1,0 +1,14 @@
+# Valida cada PR de Dependabot: tests + SAST + auditoría de dependencias
+name: ci-seguridad
+on: [pull_request, push]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements-dev.txt
+      - run: pytest -q
+      - run: bandit -r app -ll
+      - run: pip-audit -r requirements.txt

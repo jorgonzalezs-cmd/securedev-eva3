@@ -1,0 +1,24 @@
+name: securedev
+services:
+  app_vulnerable:            # baseline vulnerable: SOLO localhost
+    build: .
+    command: ["sh", "-c", "python db_init.py && gunicorn -b 0.0.0.0:5000 app_vulnerable:app"]
+    ports: ["127.0.0.1:5001:5000"]
+  app_secure:                # versión corregida
+    build: .
+    ports: ["127.0.0.1:5002:5000"]
+  prometheus:
+    image: prom/prometheus:latest
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Define GRAFANA_ADMIN_PASSWORD en .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [prometheus]
+networks:
+  default:
+    name: securedev_net

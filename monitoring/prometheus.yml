@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: app_vulnerable
+    static_configs: [{targets: ["app_vulnerable:5000"]}]
+  - job_name: app_secure
+    static_configs: [{targets: ["app_secure:5000"]}]

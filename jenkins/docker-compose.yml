@@ -1,0 +1,10 @@
+# Jenkins con acceso al Docker del host. El home se monta en la MISMA ruta del host
+# para que "docker run -v ${WORKSPACE}/reports:..." (contenedores hermanos) funcione.
+services:
+  jenkins:
+    build: .
+    user: root
+    ports: ["127.0.0.1:8080:8080"]
+    volumes:
+      - /var/jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
