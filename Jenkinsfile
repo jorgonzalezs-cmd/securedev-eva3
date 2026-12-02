@@ -12,7 +12,7 @@ stage('Checkout') { steps { checkout scm } }
 
 stage('Build') {
   steps {
-    sh 'python3 -m venv .venv && . .venv/bin/activate && python3 -m pip install --break-system-packages -q -r requirements-dev.txt'
+    sh 'python3 -m venv .venv && .venv/bin/python -m pip install --break-system-packages -q -r requirements-dev.txt'
     sh 'docker build -t securedev-app:${BUILD_NUMBER} -t securedev-app:latest .'
   }
 }
@@ -20,19 +20,19 @@ stage('Build') {
 stage('Pruebas') {
   parallel {
     stage('Unit + seguridad (pytest)') {
-      steps { sh '. .venv/bin/activate && pytest -q --junitxml=reports/pytest.xml' }
+      steps { sh '.venv/bin/python -m pytest -q --junitxml=reports/pytest.xml' }
       post { always { junit 'reports/pytest.xml' } }
     }
     stage('SAST - Bandit') {
       steps {
         // Baseline: código original (evidencia del hallazgo, no rompe el build)
-        sh '. .venv/bin/activate && bandit -r vulnerable -f json -o reports/bandit_baseline.json || true'
+        sh '.venv/bin/python -m bandit -r vulnerable -f json -o reports/bandit_baseline.json || true'
         // Gate: código corregido, falla si hay severidad media o alta
-        sh '. .venv/bin/activate && bandit -r app -ll -f json -o reports/bandit_fixed.json'
+        sh '.venv/bin/python -m bandit -r app -ll -f json -o reports/bandit_fixed.json'
       }
     }
     stage('Dependencias - pip-audit') {
-      steps { sh '. .venv/bin/activate && pip-audit -r requirements.txt -f json -o reports/pip_audit.json' }
+      steps { sh '.venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
     }
   }
 }
