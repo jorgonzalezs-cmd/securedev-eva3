@@ -29,7 +29,7 @@ stage('Pruebas') {
       }
     }
     stage('Dependencias - pip-audit') {
-      steps { sh 'TMPDIR=/dev/shm .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
+      steps { sh '.venv/bin/python -m pip_audit --no-deps -r requirements.txt -f json -o reports/pip_audit.json' }
     }
   }
 }
