@@ -1,4 +1,4 @@
-// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
+﻿// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
 // Requisitos del agente: Docker CLI + acceso al socket, Python 3 con venv.
 pipeline {
 agent any
@@ -32,7 +32,7 @@ stage('Pruebas') {
       }
     }
     stage('Dependencias - pip-audit') {
-      steps { sh 'TMPDIR=/dev/shm .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
+      steps { sh 'TMPDIR=/tmp .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
     }
   }
 }
@@ -69,3 +69,4 @@ always { archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true }
 failure { echo 'Pipeline FALLÓ: revisar reportes archivados (Bandit / pip-audit / ZAP).' }
 }
 }
+
