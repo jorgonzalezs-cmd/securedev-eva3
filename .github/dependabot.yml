@@ -1,4 +1,5 @@
 version: 2
+#Revision Semanal de dependencias
 updates:
   - package-ecosystem: "pip"
     directory: "/"
