@@ -1,5 +1,4 @@
-﻿// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
-// Requisitos del agente: Docker CLI + acceso al socket, Python 3 con venv.
+// Pipeline DevSecOps - SecureDev (OCY1102 Eva3)
 pipeline {
 agent any
 options { timestamps(); buildDiscarder(logRotator(numToKeepStr: '10')) }
@@ -25,14 +24,12 @@ stage('Pruebas') {
     }
     stage('SAST - Bandit') {
       steps {
-        // Baseline: código original (evidencia del hallazgo, no rompe el build)
         sh '.venv/bin/python -m bandit -r vulnerable -f json -o reports/bandit_baseline.json || true'
-        // Gate: código corregido, falla si hay severidad media o alta
         sh '.venv/bin/python -m bandit -r app -ll -f json -o reports/bandit_fixed.json'
       }
     }
     stage('Dependencias - pip-audit') {
-      steps { sh 'TMPDIR=/tmp .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
+      steps { sh 'TMPDIR=/dev/shm .venv/bin/python -m pip_audit -r requirements.txt -f json -o reports/pip_audit.json' }
     }
   }
 }
@@ -48,13 +45,11 @@ stage('Deploy') {
 
 stage('DAST - OWASP ZAP') {
   steps {
-    // Escaneo activo sobre el baseline vulnerable: debe ENCONTRAR hallazgos (evidencia). -I: no falla por warnings.
     sh '''
       docker run --rm --network ${NET} -v "${WORKSPACE}/reports:/zap/wrk:rw" ${ZAP_IMAGE} \
         zap-full-scan.py -t http://app_vulnerable:5000 -m 2 -T 8 -I \
         -J zap_vulnerable.json -r zap_vulnerable.html || true
     '''
-    // Escaneo sobre la versión corregida: gate, falla si queda alguna alerta ALTA
     sh '''
       docker run --rm --network ${NET} -v "${WORKSPACE}/reports:/zap/wrk:rw" ${ZAP_IMAGE} \
         zap-full-scan.py -t http://app_secure:5000 -m 2 -T 8 -I \
@@ -69,4 +64,3 @@ always { archiveArtifacts artifacts: 'reports/**', allowEmptyArchive: true }
 failure { echo 'Pipeline FALLÓ: revisar reportes archivados (Bandit / pip-audit / ZAP).' }
 }
 }
-
